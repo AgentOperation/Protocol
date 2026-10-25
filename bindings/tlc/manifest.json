@@ -1,0 +1,18 @@
+{
+  "system": "tlc",
+  "version": "0c3f479",
+  "aop": "0.6",
+  "coverage": {
+    "law1": "partial",
+    "law2": "partial",
+    "law3": "partial",
+    "law4": "partial",
+    "law5": "absent",
+    "law6": "partial",
+    "rejections": "absent"
+  },
+  "claim": "none",
+  "evidence": "README.md",
+  "trace": "trace.jsonl",
+  "hand_written": true
+}
