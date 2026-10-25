@@ -1,0 +1,7 @@
+{"t":"schema","entity_type":"issue","fields":{"title":{"type":"string","required":true},"priority":{"type":"enum","values":["low","medium","high","critical"]}},"relations":{"blocks":{"target":"issue","acyclic":true}},"lifecycle":{"initial":"draft","transitions":[{"from":"draft","to":"review","requires":"issue.submit"},{"from":"review","to":"published","requires":"issue.publish"}]},"requires":{"read":"issue.read","create":"issue.create","update":"issue.edit","delete":"issue.delete","relate":"issue.edit","unrelate":"issue.edit"}}
+{"t":"grant","seq":1,"actor":"user:jad","capabilities":["issue.read","issue.create","issue.submit","issue.publish"]}
+{"t":"action","seq":2,"actor":"user:jad","ctx":"op-1","op":"create","entity":"issue:1","attrs":{"title":"ship v0.6"},"result":"accepted"}
+{"t":"event","action_seq":2,"actor":"user:jad","entity":"issue:1","action":"create","at":"2026-10-25T14:00:00Z"}
+{"t":"action","seq":3,"actor":"user:jad","ctx":"op-2","op":"read","entity":"issue:1","result":"accepted"}
+{"t":"action","seq":4,"actor":"user:jad","ctx":"op-2","op":"transition","entity":"issue:1","to":"published","result":"accepted"}
+{"t":"event","action_seq":4,"actor":"user:jad","entity":"issue:1","action":"transition","at":"2026-10-25T14:00:01Z"}
