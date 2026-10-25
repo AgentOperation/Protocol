@@ -1,0 +1,32 @@
+{"t":"note","text":"hand-written from documented behaviour of ctxt next@795af1ba, 2026-10-25; not captured. Documents intent, not evidence of conformance."}
+{"t":"note","text":"event records carry no actor: ctxt payloads (internal/events/topics.go:138-158) identify object and type only, the CloudEvent source is the emitting subsystem. Rejections are mapped from ctxt's {code,message,details} envelope: check = code or details.required_scope, required = message, actor_had = null (never returned). No audit record follows a 403: denials reach the audit store only past a 10-per-minute threshold."}
+{"t":"schema","entity_type":"object","fields":{"content":{"type":"string","required":true},"type":{"type":"string"},"subtype":{"type":"string"},"title":{"type":"string"},"summary":{"type":"string"},"tags":{"type":"list"},"mentions":{"type":"list"}},"relations":{"links":{"target":"object","on_delete":"detach"}},"lifecycle":{"initial":"inbox","transitions":[{"from":"inbox","to":"active","requires":"process:inbox"},{"from":"inbox","to":"discarded","requires":"process:inbox"},{"from":"active","to":"inbox","requires":"process:inbox"}]},"requires":{"read":"read:objects","create":"write:inbox","update":"write:objects","delete":"delete:objects","relate":"write:objects","unrelate":"delete:edges"}}
+{"t":"grant","seq":1,"actor":"owner:owner","capabilities":["read:objects","write:objects","delete:objects","delete:edges","read:inbox","write:inbox","process:inbox"]}
+{"t":"grant","seq":2,"actor":"device:prn_cap01","capabilities":["read:objects","write:objects","read:inbox","write:inbox"]}
+{"t":"grant","seq":3,"actor":"person:prn_rdr01","capabilities":["read:objects","read:inbox"]}
+{"t":"action","seq":4,"actor":"device:prn_cap01","ctx":"op-1","op":"create","entity":"object:obj-1","attrs":{"content":"AOP binding notes","type":"text"},"result":"accepted","at":"2026-10-25T14:00:00Z"}
+{"t":"event","action_seq":4,"entity":"object:obj-1","action":"create","at":"2026-10-25T14:00:00Z"}
+{"t":"action","seq":5,"actor":"device:prn_cap01","ctx":"op-2","op":"read","entity":"object:obj-1","result":"accepted","at":"2026-10-25T14:00:05Z"}
+{"t":"action","seq":6,"actor":"device:prn_cap01","ctx":"op-3","op":"update","entity":"object:obj-1","changes":{"tags":["aop"]},"result":"accepted","at":"2026-10-25T14:00:10Z"}
+{"t":"event","action_seq":6,"entity":"object:obj-1","action":"update","at":"2026-10-25T14:00:10Z"}
+{"t":"action","seq":7,"actor":"device:prn_cap01","ctx":"op-4","op":"update","entity":"object:obj-1","changes":{"priority":"high"},"result":"rejected","rejection":{"rejection_type":"schema","check":"INVALID_REQUEST","required":"invalid JSON body: json: unknown field \"priority\"","actor_had":null},"at":"2026-10-25T14:00:15Z"}
+{"t":"action","seq":8,"actor":"device:prn_cap01","ctx":"op-5","op":"create","entity":"object:obj-2","attrs":{"content":"second capture","type":"text"},"result":"accepted","at":"2026-10-25T14:00:20Z"}
+{"t":"event","action_seq":8,"entity":"object:obj-2","action":"create","at":"2026-10-25T14:00:20Z"}
+{"t":"action","seq":9,"actor":"device:prn_cap01","ctx":"op-6","op":"read","entity":"object:obj-1","result":"accepted","at":"2026-10-25T14:00:25Z"}
+{"t":"action","seq":10,"actor":"device:prn_cap01","ctx":"op-6","op":"relate","entity":"object:obj-1","relation":"links","target":"object:obj-404","result":"rejected","rejection":{"rejection_type":"not_found","check":"NOT_FOUND","required":"target object \"obj-404\": not found","actor_had":null},"at":"2026-10-25T14:00:26Z"}
+{"t":"action","seq":11,"actor":"device:prn_cap01","ctx":"op-6","op":"relate","entity":"object:obj-1","relation":"links","target":"object:obj-2","result":"accepted","at":"2026-10-25T14:00:27Z"}
+{"t":"note","text":"no event for seq 11: service.CreateLink (internal/service/links.go:56-93) publishes nothing."}
+{"t":"action","seq":12,"actor":"device:prn_cap01","ctx":"op-7","op":"read","entity":"object:obj-2","result":"accepted","at":"2026-10-25T14:00:30Z"}
+{"t":"action","seq":13,"actor":"device:prn_cap01","ctx":"op-7","op":"transition","entity":"object:obj-2","to":"discarded","result":"rejected","rejection":{"rejection_type":"capability","check":"process:inbox","required":"missing scope process:inbox","actor_had":null},"at":"2026-10-25T14:00:31Z"}
+{"t":"action","seq":14,"actor":"owner:owner","ctx":"op-8","op":"read","entity":"object:obj-1","result":"accepted","at":"2026-10-25T14:00:40Z"}
+{"t":"action","seq":15,"actor":"owner:owner","ctx":"op-8","op":"transition","entity":"object:obj-1","to":"active","result":"accepted","at":"2026-10-25T14:00:41Z"}
+{"t":"event","action_seq":15,"entity":"object:obj-1","action":"transition","at":"2026-10-25T14:00:41Z"}
+{"t":"action","seq":16,"actor":"owner:owner","ctx":"op-9","op":"read","entity":"object:obj-1","result":"accepted","at":"2026-10-25T14:00:50Z"}
+{"t":"action","seq":17,"actor":"owner:owner","ctx":"op-9","op":"transition","entity":"object:obj-1","to":"discarded","result":"rejected","rejection":{"rejection_type":"not_found","check":"NOT_FOUND","required":"discard inbox item obj-1: object obj-1 with status inbox: not found","actor_had":null},"at":"2026-10-25T14:00:51Z"}
+{"t":"revoke","seq":18,"actor":"device:prn_cap01","capabilities":["write:objects"]}
+{"t":"action","seq":19,"actor":"device:prn_cap01","ctx":"op-10","op":"read","entity":"object:obj-1","result":"accepted","at":"2026-10-25T14:01:00Z"}
+{"t":"action","seq":20,"actor":"device:prn_cap01","ctx":"op-10","op":"update","entity":"object:obj-1","changes":{"title":"renamed"},"result":"rejected","rejection":{"rejection_type":"capability","check":"write:objects","required":"missing scope write:objects","actor_had":null},"at":"2026-10-25T14:01:01Z"}
+{"t":"action","seq":21,"actor":"person:prn_rdr01","ctx":"op-11","op":"read","entity":"object:obj-1","result":"accepted","at":"2026-10-25T14:01:10Z"}
+{"t":"action","seq":22,"actor":"owner:owner","ctx":"op-12","op":"read","entity":"object:obj-2","result":"accepted","at":"2026-10-25T14:01:20Z"}
+{"t":"action","seq":23,"actor":"owner:owner","ctx":"op-12","op":"delete","entity":"object:obj-2","result":"accepted","at":"2026-10-25T14:01:21Z"}
+{"t":"event","action_seq":23,"entity":"object:obj-2","action":"delete","at":"2026-10-25T14:01:21Z"}

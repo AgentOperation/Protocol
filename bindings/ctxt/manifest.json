@@ -1,0 +1,18 @@
+{
+  "system": "ctxt",
+  "version": "next@795af1ba",
+  "aop": "0.6",
+  "coverage": {
+    "law1": "absent",
+    "law2": "partial",
+    "law3": "partial",
+    "law4": "partial",
+    "law5": "enforced",
+    "law6": "partial",
+    "rejections": "partial"
+  },
+  "claim": "none",
+  "evidence": "README.md",
+  "trace": "trace.jsonl",
+  "hand_written": true
+}
