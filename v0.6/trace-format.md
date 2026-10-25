@@ -200,7 +200,7 @@ For every `action` it decides what the laws require and compares with
 | 2 Validate schema | `create` and `update` are rejected on an unknown field, a type mismatch, an enum value outside `values`, a missing required field on create; `relate` is rejected on an undeclared relation name or a target of the wrong type |
 | 3 Graph integrity | `relate` is rejected when the target does not exist (`not_found`, `graph.relation_target_exists`) or would close a cycle on an `acyclic` relation (`aop_law`, `law3.acyclic`); `delete` is rejected while an `on_delete: restrict` relation touches the deleted entity (`conflict` or `aop_law`, `graph.on_delete_restrict`); an accepted `delete` removes (`detach`) or deletes (`cascade`) what the schema says, following relations from the deleted entity to their targets only, recursively; a mutation on a missing entity is `not_found`, a duplicate `create` is `conflict` |
 | 4 Emit events | every accepted mutation has exactly one `event` with its `action_seq`, with all four fields, before the next action |
-| 5 Capabilities | the actor holds `requires.<op>` at that point of the trace (`capability` or `permission`) |
+| 5 Capabilities | the actor holds `requires.<op>` at that point of the trace (`capability` or `permission`); evaluated first: when it fails, it is the only acceptable rejection whatever else fails (AOP §5.4), so `not_found` to an actor without the read capability is a §5 violation |
 | 6 Lifecycle gates | `transition` is rejected when no declared transition leads from the current state to `to` (`lifecycle_gate`, `transition.declared`), or when the actor lacks the transition's `requires` (`lifecycle_gate` or `capability`, labelled Law 6) |
 | §5 Rejection semantics | every rejected action carries the four fields with a known `rejection_type`; governance rejections have an `audit` record before the next action |
 
@@ -217,7 +217,9 @@ Verdicts per action:
   violation of §5 (`check` must name the check that failed).
 
 When several laws reject the same action, a recorded rejection whose
-`rejection_type` matches any of them is correct; an accepted action yields one
+`rejection_type` matches any of them is correct, except that a failed
+operation-level capability check takes precedence (AOP §5.4): then only
+`capability` or `permission` is correct; an accepted action yields one
 violation per law. The checker's model follows the system's recorded answers,
 accepted mutations included, so later verdicts are judged against the state
 the system actually has. `check` is free text and is never compared.

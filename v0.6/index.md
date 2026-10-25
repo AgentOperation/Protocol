@@ -80,7 +80,10 @@ system refusing the actor; §10 lists the change.
 ### 1.4 Conventions
 
 - "System" means the governed system. "Actor" means any identity that submits
-  requests: a person, an AI agent, an adapter, an automation.
+  requests: a person, an AI agent, an adapter, an automation. When a gateway
+  admits an agent acting on behalf of a principal (for example under PACT),
+  the actor is the principal the system's own authorization ran with, not the
+  executor identity that carried the request.
 - "Mutation" means create, update, delete, relate, unrelate and transition.
   "Read" is the only query AOP speaks about. A request that mutates several
   entities is several mutations, each with its own event.
@@ -264,7 +267,17 @@ system's audit log with the actor, the entity, the `rejection_type`, the
 `check` and the time. Non-governance rejections are returned to the caller and
 need no audit record.
 
-### 5.4 Silent rejection is non-conformant
+### 5.4 Precedence: Law 5 before existence
+
+When an action fails the operation's capability check (§4.5) and also a
+non-governance check (a missing entity, a schema error, a conflict), the
+system MUST answer the capability rejection (`capability` or `permission`).
+`not_found` is returned only to an actor who holds the read capability for
+that entity type; otherwise an actor who may not read a type could learn which
+ids exist by probing. A checker treats the capability reason as the only
+acceptable one when it applies (trace-format §4).
+
+### 5.5 Silent rejection is non-conformant
 
 A system that drops a request without a structured rejection, or that returns
 success without applying the mutation, is non-conformant whatever else it
@@ -356,6 +369,7 @@ over-rejections, for information, not as violations.
 | §6 Events | provisional | |
 | §7 Conformance | experimental | the trace format and checker are new in 0.6 and may change in any version |
 | §8 Extensions | provisional | |
+| Annex B | informative | |
 | trace-format | experimental | versioned with this document |
 
 Stability labels are a promise about the text, not about any implementation.
@@ -376,6 +390,8 @@ Stability labels are a promise about the text, not about any implementation.
   transition.
 - Rejection types gain a governance column; `rate_limit` is listed as optional.
 - The glossary adds operation context, binding and audit log.
+- §5.4 adds the precedence of the capability check over existence and other
+  non-governance checks, closing an existence leak the v0.5 text allowed.
 
 ## Annex A. Examples (informative)
 
@@ -437,7 +453,25 @@ mutation.
  "required":"transition review -> published requires capability issue.publish","actor_had":["issue.read","issue.edit"]}
 ```
 
-## Annex B. Trace format (normative)
+## Annex B. Error envelope mapping (informative)
+
+AOP says nothing about transport (§2.2). Where a system answers over HTTP, the
+four rejection fields fit RFC 9457 problem details as extension members, and
+they line up with the 12-Factor AI-enabled CLI's corrective error model
+(Factor 4) when the system is reached through a CLI:
+
+| AOP §5.1 | RFC 9457 member | 12fc Factor 4 |
+|----------|-----------------|---------------|
+| `rejection_type` | `type` (a URI naming the AOP type) and `status` | exit code class (Factor 11: 3 not found, 4 conflict, 5 permission or capability, 6 transient) |
+| `check` | extension member `check` | the stable error code |
+| `required` | extension member `required`, `detail` for prose | the suggestion |
+| `actor_had` | extension member `actor_had` | the echoed input |
+
+A PACT-admitted request that AOP then rejects receives the system's own
+denial (PACT §13.4 leaves its shape to the deployment); the mapping above is
+one such shape.
+
+## Annex C. Trace format (normative)
 
 The record types, replay rules, verdict classes and exit codes are specified
 in [trace-format](./trace-format), versioned with this document.

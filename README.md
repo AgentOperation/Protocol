@@ -68,6 +68,8 @@ and below application logic.
 | A2A | agent-to-agent messaging | A2A moves messages between agents; AOP governs each agent's actions on the shared graph |
 | CloudEvents | event envelope | a fit for Law 4's events; not required |
 | OAuth, OIDC | identity and grants | identity is established before AOP applies; Law 5 checks the grant at action time, whatever issued it |
+| [PACT](https://github.com/hop-top/poly-pact) | admission of an agent at an existing gateway: who it acts for, with what declared purpose and evidence | typical placement: PACT admits the request, the system's authorization runs with the principal, AOP governs what that system then accepts; PACT grants no capability and AOP issues no admission |
+| [12-Factor AI-enabled CLI](https://github.com/hop-top/spec-12fc) | how an agent-facing CLI behaves: structured errors, exit codes, idempotency, delegation safety | typical placement: the CLI is the tool an agent calls, the AOP system is what stands behind it; the two meet at the error envelope (Annex B) |
 
 ## Contributing
 

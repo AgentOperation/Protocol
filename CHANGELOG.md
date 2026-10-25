@@ -37,6 +37,13 @@ Versions use `MAJOR.MINOR` (no patch level for a spec).
 
 ## v0.6 — Draft (2026-10-25)
 
+Added before publication (same day): §5.4 precedence of the capability check
+over existence and other non-governance checks (the checker had enforced the
+opposite order and graded the leak as conformant; fixtures
+`violation-law5-before-not-found` and `conformant-law5-precedence`); §1.4
+names the principal as the actor behind an admitted agent; Annex B maps the
+four fields to RFC 9457 and 12fc Factor 4; README relates PACT and 12fc.
+
 Additive (MINOR). Sections numbered; RFC 2119 keywords; the governed system is
 the subject of every law (v0.5 mixed actor and system); §1.2 states why the
 six laws are one contract; §7 replaces "Claiming Compliance" and "Compliance

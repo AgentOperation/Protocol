@@ -3,6 +3,18 @@
 One entry per decision that shaped the protocol or its process. Newest first.
 Format: date, decision, reasons, alternatives considered, where it landed.
 
+## 2026-10-25 — Law 5 is evaluated before existence
+
+**Decision.** When the capability check fails, it is the only acceptable
+rejection; `not_found` reaches only actors holding the read capability.
+**Reasons.** A peer review against PACT §13.4 (no disclosure of resource
+existence in refusals) found the checker evaluating existence first, which
+made the correct `capability` answer a violation and the leaking `not_found`
+conformant.
+**Alternatives.** Leave it to deployments: rejected, the checker would keep
+mandating the leak.
+**Landed.** v0.6 §5.4, trace-format §4, `check/laws.go`, two fixtures.
+
 ## 2026-10-25 — v0.6: the system is the subject
 
 **Decision.** Every law constrains the governed system; actors are the parties
