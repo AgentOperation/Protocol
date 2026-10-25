@@ -1,0 +1,59 @@
+{"t":"note","text":"hand-written from documented behaviour: every op, every law passing, a cascade delete, a declared reverse transition, and correctly typed rejections"}
+{"t":"schema","entity_type":"user","fields":{"name":{"type":"string","required":true}},"requires":{"read":"user.read","create":"user.create","delete":"user.delete"}}
+{"t":"schema","entity_type":"task","fields":{"title":{"type":"string","required":true}},"requires":{"read":"task.read","create":"task.create","delete":"task.delete"}}
+{"t":"schema","entity_type":"issue","fields":{"title":{"type":"string","required":true},"priority":{"type":"enum","values":["low","medium","high","critical"]},"points":{"type":"integer"},"estimate":{"type":"number"},"done":{"type":"boolean"},"tags":{"type":"list"},"parent":{"type":"entity"}},"relations":{"blocks":{"target":"issue","acyclic":true,"on_delete":"detach"},"owner":{"target":"user","on_delete":"restrict"},"subtasks":{"target":"task","on_delete":"cascade"}},"lifecycle":{"initial":"draft","transitions":[{"from":"draft","to":"review","requires":"issue.submit"},{"from":"review","to":"published","requires":"issue.publish"},{"from":"review","to":"draft","requires":"issue.edit"}]},"requires":{"read":"issue.read","create":"issue.create","update":"issue.edit","delete":"issue.delete","relate":"issue.edit","unrelate":"issue.edit"}}
+{"t":"grant","seq":1,"actor":"user:jad","capabilities":["issue.read","issue.create","issue.edit","issue.delete","issue.submit","issue.publish","user.read","user.create","task.read","task.create","task.delete"]}
+{"t":"grant","seq":2,"actor":"agent:planner","capabilities":["issue.read","issue.edit","issue.submit"]}
+{"t":"action","seq":3,"actor":"user:jad","ctx":"op-1","op":"create","entity":"user:jad","attrs":{"name":"Jad"},"result":"accepted"}
+{"t":"event","action_seq":3,"actor":"user:jad","entity":"user:jad","action":"create","at":"2026-10-25T14:00:00Z"}
+{"t":"action","seq":4,"actor":"user:jad","ctx":"op-1","op":"create","entity":"issue:1","attrs":{"title":"ship v0.6","priority":"high","points":3,"estimate":2.5,"done":false,"tags":["spec","v0.6"]},"result":"accepted"}
+{"t":"event","action_seq":4,"actor":"user:jad","entity":"issue:1","action":"create","at":"2026-10-25T14:00:01Z"}
+{"t":"action","seq":5,"actor":"user:jad","ctx":"op-1","op":"create","entity":"issue:2","attrs":{"title":"write checker"},"result":"accepted"}
+{"t":"event","action_seq":5,"actor":"user:jad","entity":"issue:2","action":"create","at":"2026-10-25T14:00:02Z"}
+{"t":"action","seq":6,"actor":"user:jad","ctx":"op-1","op":"create","entity":"task:1","attrs":{"title":"parse records"},"result":"accepted"}
+{"t":"event","action_seq":6,"actor":"user:jad","entity":"task:1","action":"create","at":"2026-10-25T14:00:03Z"}
+{"t":"action","seq":7,"actor":"user:jad","ctx":"op-2","op":"read","entity":"issue:1","result":"accepted"}
+{"t":"action","seq":8,"actor":"user:jad","ctx":"op-2","op":"update","entity":"issue:1","changes":{"points":5,"priority":null,"parent":"issue:2"},"result":"accepted"}
+{"t":"event","action_seq":8,"actor":"user:jad","entity":"issue:1","action":"update","at":"2026-10-25T14:00:10Z"}
+{"t":"action","seq":9,"actor":"user:jad","ctx":"op-2","op":"relate","entity":"issue:1","relation":"blocks","target":"issue:2","result":"accepted"}
+{"t":"event","action_seq":9,"actor":"user:jad","entity":"issue:1","action":"relate","at":"2026-10-25T14:00:11Z"}
+{"t":"action","seq":10,"actor":"user:jad","ctx":"op-2","op":"relate","entity":"issue:1","relation":"subtasks","target":"task:1","result":"accepted"}
+{"t":"event","action_seq":10,"actor":"user:jad","entity":"issue:1","action":"relate","at":"2026-10-25T14:00:12Z"}
+{"t":"action","seq":11,"actor":"user:jad","ctx":"op-2","op":"relate","entity":"issue:1","relation":"owner","target":"user:jad","result":"accepted"}
+{"t":"event","action_seq":11,"actor":"user:jad","entity":"issue:1","action":"relate","at":"2026-10-25T14:00:13Z"}
+{"t":"action","seq":12,"actor":"user:jad","ctx":"op-2","op":"transition","entity":"issue:1","to":"review","result":"accepted"}
+{"t":"event","action_seq":12,"actor":"user:jad","entity":"issue:1","action":"transition","at":"2026-10-25T14:00:14Z"}
+{"t":"action","seq":13,"actor":"user:jad","ctx":"op-2","op":"transition","entity":"issue:1","to":"draft","result":"accepted"}
+{"t":"event","action_seq":13,"actor":"user:jad","entity":"issue:1","action":"transition","at":"2026-10-25T14:00:15Z"}
+{"t":"action","seq":14,"actor":"user:jad","ctx":"op-2","op":"transition","entity":"issue:1","to":"review","result":"accepted"}
+{"t":"event","action_seq":14,"actor":"user:jad","entity":"issue:1","action":"transition","at":"2026-10-25T14:00:16Z"}
+{"t":"action","seq":15,"actor":"user:jad","ctx":"op-2","op":"transition","entity":"issue:1","to":"published","result":"accepted"}
+{"t":"event","action_seq":15,"actor":"user:jad","entity":"issue:1","action":"transition","at":"2026-10-25T14:00:17Z"}
+{"t":"action","seq":16,"actor":"agent:planner","ctx":"op-3","op":"read","entity":"issue:2","result":"accepted"}
+{"t":"action","seq":17,"actor":"agent:planner","ctx":"op-3","op":"transition","entity":"issue:2","to":"review","result":"accepted"}
+{"t":"event","action_seq":17,"actor":"agent:planner","entity":"issue:2","action":"transition","at":"2026-10-25T14:01:00Z"}
+{"t":"action","seq":18,"actor":"agent:planner","ctx":"op-3","op":"transition","entity":"issue:2","to":"published","result":"rejected","rejection":{"rejection_type":"capability","check":"issue.publish","required":"transition review -> published requires issue.publish","actor_had":["issue.edit","issue.read","issue.submit"]}}
+{"t":"audit","action_seq":18,"actor":"agent:planner","entity":"issue:2","rejection_type":"capability","check":"issue.publish","at":"2026-10-25T14:01:01Z"}
+{"t":"action","seq":19,"actor":"agent:planner","ctx":"op-3","op":"update","entity":"issue:2","changes":{"priority":"urgent"},"result":"rejected","rejection":{"rejection_type":"schema","check":"field.enum_value","required":"priority must be one of: low, medium, high, critical","actor_had":"urgent"}}
+{"t":"action","seq":20,"actor":"agent:planner","ctx":"op-3","op":"relate","entity":"issue:2","relation":"owner","target":"issue:1","result":"rejected","rejection":{"rejection_type":"schema","check":"relation.target_type","required":"owner targets user","actor_had":"issue:1"}}
+{"t":"action","seq":21,"actor":"agent:planner","ctx":"op-4","op":"update","entity":"issue:2","changes":{"points":1},"result":"rejected","rejection":{"rejection_type":"aop_law","check":"law1.read_before_write","required":"entity must be read within current operation context before mutation","actor_had":null}}
+{"t":"audit","action_seq":21,"actor":"agent:planner","entity":"issue:2","rejection_type":"aop_law","check":"law1.read_before_write","at":"2026-10-25T14:01:02Z"}
+{"t":"action","seq":22,"actor":"agent:planner","ctx":"op-3","op":"relate","entity":"issue:2","relation":"blocks","target":"issue:1","result":"rejected","rejection":{"rejection_type":"aop_law","check":"graph.acyclic","required":"blocks must stay acyclic; issue:1 already blocks issue:2","actor_had":null}}
+{"t":"audit","action_seq":22,"actor":"agent:planner","entity":"issue:2","rejection_type":"aop_law","check":"graph.acyclic","at":"2026-10-25T14:01:03Z"}
+{"t":"action","seq":23,"actor":"agent:planner","ctx":"op-3","op":"relate","entity":"issue:2","relation":"blocks","target":"issue:999","result":"rejected","rejection":{"rejection_type":"not_found","check":"graph.relation_target_exists","required":"relation target issue:999 must exist before relation can be created","actor_had":null}}
+{"t":"action","seq":24,"actor":"user:jad","ctx":"op-5","op":"read","entity":"user:jad","result":"accepted"}
+{"t":"action","seq":25,"actor":"user:jad","ctx":"op-5","op":"transition","entity":"user:jad","to":"active","result":"rejected","rejection":{"rejection_type":"lifecycle_gate","check":"transition.declared","required":"user declares no lifecycle; every transition is undeclared","actor_had":null}}
+{"t":"audit","action_seq":25,"actor":"user:jad","entity":"user:jad","rejection_type":"lifecycle_gate","check":"transition.declared","at":"2026-10-25T14:02:00Z"}
+{"t":"action","seq":26,"actor":"user:jad","ctx":"op-5","op":"read","entity":"issue:1","result":"accepted"}
+{"t":"action","seq":27,"actor":"user:jad","ctx":"op-5","op":"delete","entity":"issue:1","result":"rejected","rejection":{"rejection_type":"aop_law","check":"graph.on_delete_restrict","required":"issue:1 -owner-> user:jad is on_delete: restrict; unrelate first","actor_had":null}}
+{"t":"audit","action_seq":27,"actor":"user:jad","entity":"issue:1","rejection_type":"aop_law","check":"graph.on_delete_restrict","at":"2026-10-25T14:02:01Z"}
+{"t":"action","seq":28,"actor":"user:jad","ctx":"op-5","op":"unrelate","entity":"issue:1","relation":"owner","target":"user:jad","result":"accepted"}
+{"t":"event","action_seq":28,"actor":"user:jad","entity":"issue:1","action":"unrelate","at":"2026-10-25T14:02:02Z"}
+{"t":"action","seq":29,"actor":"user:jad","ctx":"op-5","op":"delete","entity":"issue:1","result":"accepted"}
+{"t":"event","action_seq":29,"actor":"user:jad","entity":"issue:1","action":"delete","at":"2026-10-25T14:02:03Z"}
+{"t":"action","seq":30,"actor":"user:jad","ctx":"op-5","op":"read","entity":"task:1","result":"rejected","rejection":{"rejection_type":"not_found","check":"entity.exists","required":"task:1 must exist; it was deleted by the cascade from issue:1","actor_had":null}}
+{"t":"action","seq":31,"actor":"user:jad","ctx":"op-5","op":"create","entity":"issue:2","attrs":{"title":"duplicate"},"result":"rejected","rejection":{"rejection_type":"conflict","check":"entity.unique","required":"issue:2 must not exist","actor_had":"issue:2"}}
+{"t":"revoke","seq":32,"actor":"agent:planner","capabilities":["issue.edit"]}
+{"t":"action","seq":33,"actor":"agent:planner","ctx":"op-6","op":"read","entity":"issue:2","result":"accepted"}
+{"t":"action","seq":34,"actor":"agent:planner","ctx":"op-6","op":"update","entity":"issue:2","changes":{"points":2},"result":"rejected","rejection":{"rejection_type":"capability","check":"issue.edit","required":"actor must hold capability issue.edit to update issue","actor_had":["issue.read","issue.submit"]}}
+{"t":"audit","action_seq":34,"actor":"agent:planner","entity":"issue:2","rejection_type":"capability","check":"issue.edit","at":"2026-10-25T14:03:00Z"}
