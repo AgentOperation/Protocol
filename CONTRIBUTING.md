@@ -34,9 +34,21 @@ Proposals that skip the impact analysis are harder to evaluate and may sit longe
 
 ---
 
+## Code contributions (checker, fixtures, bindings)
+
+- `cmd/aop` and `check/` are Go, standard library only; a new dependency needs
+  an issue first. `make lint test check` must pass.
+- Every rule the checker enforces has a fixture in `traces/` named for it; a
+  checker change without its fixture is not reviewed.
+- Bindings follow `bindings/README.md`.
+
 ## How decisions are made
 
-AOP v0.5 is maintainer-driven with community input. Concretely:
+The process, comment periods and the disposition rule are in
+[RFC-PROCESS.md](./RFC-PROCESS.md); the record of decisions in
+[DECISIONS.md](./DECISIONS.md). Summary:
+
+AOP v0.x is maintainer-driven with community input. Concretely:
 
 - Minor clarifications: maintainer discretion, merged after a brief review window.
 - Substantive changes (new normative text, changed semantics): minimum **14-day**

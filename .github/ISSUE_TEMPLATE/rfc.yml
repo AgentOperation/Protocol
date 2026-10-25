@@ -1,0 +1,46 @@
+name: RFC
+description: Propose a change to the protocol text or the trace format
+title: "RFC: "
+labels: ["rfc"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      description: The section of the current version this concerns, e.g. §4.1 or trace-format §3.3
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong, missing or ambiguous. Quote the text.
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Proposed text
+      description: The exact change, as a diff or the new paragraph. Without it this is a discussion, not an RFC.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact on conformant systems and existing traces
+      description: Which systems or traces break, and the migration. "None" is an answer.
+    validations:
+      required: true
+  - type: dropdown
+    id: checker
+    attributes:
+      label: Does aop check need to change?
+      options: ["No", "Yes, a new rule (describe the trace that shows it)", "Yes, an existing rule changes", "Not sure"]
+    validations:
+      required: true

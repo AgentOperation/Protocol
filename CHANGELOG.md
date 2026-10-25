@@ -35,6 +35,23 @@ Versions use `MAJOR.MINOR` (no patch level for a spec).
 
 ---
 
+## v0.6 — Draft (2026-10-25)
+
+Additive (MINOR). Sections numbered; RFC 2119 keywords; the governed system is
+the subject of every law (v0.5 mixed actor and system); §1.2 states why the
+six laws are one contract; §7 replaces "Claiming Compliance" and "Compliance
+Levels" with conformance by trace, the `aop check` reference checker, bindings
+with per-law coverage, and the badge rule (badge only with a passing trace);
+§9 stability table; Law 3 names deletion rules and the acyclic declaration;
+Law 6 drops the "reversible" flag (declare the reverse transition); rejection
+types gain a governance column and optional `rate_limit`. New normative
+document `v0.6/trace-format.md`. No law statement changed in meaning.
+
+Process: `RFC-PROCESS.md`, `DECISIONS.md`, issue templates, `LICENSE`
+(CC BY 4.0, text) and `LICENSE-CODE` (MIT, checker and traces). The v0.5
+reference to a reference implementation (OKL, "AOP v1.0") is withdrawn: none
+is named.
+
 ## v0.5 — Draft (2026-03-12)
 
 Initial public draft. Defines the six laws, conformance requirements, rejection

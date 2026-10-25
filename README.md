@@ -1,62 +1,77 @@
 # Agent Operation Protocol (AOP)
 
-[![AOP v0.5](https://img.shields.io/badge/AOP-v0.5-blue?style=flat-square)](https://agentoperationprotocol.org/v0.5)
-[![Status: Draft](https://img.shields.io/badge/status-draft-yellow?style=flat-square)](https://agentoperationprotocol.org/v0.5)
-[![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
+[![AOP v0.6](https://img.shields.io/badge/AOP-v0.6%20draft-blue?style=flat-square)](https://agentoperationprotocol.org/v0.6/)
+[![License: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey?style=flat-square)](./LICENSE)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey?style=flat-square)](./LICENSE-CODE)
 
-**AOP is an open behavioral protocol for actors operating in shared operational graphs.**
+**Six laws a system must enforce at its API boundary so that any actor, human
+or agent, can act on a shared operational graph without breaking it.**
 
-It defines six laws that any conformant actor — human, AI agent, automation system, or external integration — must obey when performing actions against a governed graph system. AOP is technology-agnostic: no assumptions about implementation language, runtime, or graph engine.
+Status: v0.6 draft, open for comment through the [RFC process](./RFC-PROCESS.md).
+No stable version yet; the stability of each section is stated in the spec
+(§9). Published by [Idea Crafters](https://ideacrafters.com) under CC BY 4.0;
+the checker and traces are MIT.
 
-## The Six Laws
+## The six laws
 
-1. **Read Before Write** — An actor must read current state before mutating it.
-2. **Validate Schema Before Mutation** — All mutations must conform to declared schema.
-3. **Preserve Graph Integrity** — No orphaned entities, dangling relations, or illegal cycles.
-4. **Emit Events for Every Action** — Every mutation emits an event. No silent writes.
-5. **Act Within Declared Capabilities** — Capability checks at action time, not session start.
-6. **Respect Lifecycle Gates** — State transitions require declared capability.
+A conformant system:
 
-## Specification
+1. **Read before write** — rejects a mutation of an entity the actor has not read in the current operation context.
+2. **Validate schema before mutation** — rejects writes that do not match the declared schema.
+3. **Preserve graph integrity** — rejects dangling relations, missing targets and forbidden cycles; deletes as the schema declares.
+4. **Emit an event for every mutation** — before it answers success. No silent writes.
+5. **Check capabilities at action time** — a revoked grant takes effect on the next request.
+6. **Respect lifecycle gates** — no undeclared transitions, and each declared one needs its capability.
 
-| Version | Date | Status | URL |
-|---------|------|--------|-----|
-| 0.5 | 2026-03-12 | Draft | [/v0.5/spec.md](./v0.5/spec.md) |
+Rejections are typed and structured (four fields), governance rejections are
+audited. Why these six are one contract and not six options: spec §1.2.
 
-## Claiming Compliance
+## Read the spec
 
-A system claiming AOP conformance should:
+- [v0.6](https://agentoperationprotocol.org/v0.6/) (current draft) · [trace format](https://agentoperationprotocol.org/v0.6/trace-format) · [changes from v0.5](https://agentoperationprotocol.org/v0.6/#10-changes-from-v05)
+- [v0.5](https://agentoperationprotocol.org/v0.5/spec) (previous draft, kept as published)
 
-1. Reference this document and version (AOP v0.5) in its architecture documentation.
-2. Document how each of the six laws is enforced at its API boundary.
-3. Document its rejection response schema aligned with AOP rejection semantics.
-4. Identify the audit log mechanism used to record governance rejections.
+## Check a system
 
-Add this badge to your project:
+Conformance is shown by a trace, not asserted. A system records what it was
+told, what actors asked, how it answered and what it emitted
+([trace format](./v0.6/trace-format.md)); `aop check` replays the trace
+against the laws:
 
-```markdown
-[![AOP v0.5 Compliant](https://img.shields.io/badge/AOP-v0.5%20compliant-blue?style=flat-square)](https://agentoperationprotocol.org/v0.5)
+```sh
+go run ./cmd/aop check traces/conformant.jsonl        # from this repository
+go run ./cmd/aop check bindings/tlc/trace.jsonl       # a binding's trace: exit 1 lists its gaps
 ```
 
-## Relation to Adjacent Standards
+Exit 0: no violation. Exit 1: violations, one line each with the law and the
+action. Exit 2: the trace could not be read. Details and a GitHub Actions
+snippet: [cmd/aop/README.md](./cmd/aop/README.md). Fixtures that show each
+law passing and failing: [traces/](./traces/).
 
-AOP is the behavioral governance layer. It sits above transport and below application logic — complementary to these standards, not competing.
+## Implementations and bindings
 
-| Standard | Role | Relationship to AOP |
-|---|---|---|
-| **MCP** (Model Context Protocol) | Transport and tool-calling layer | AOP governs how actors behave once connected; MCP governs how they connect and invoke tools. Use both. |
-| **A2A** (Agent-to-Agent Protocol) | Agent coordination and messaging | A2A defines how agents communicate with each other; AOP defines the behavioral contract each agent must honor when acting on a shared system. |
-| **CloudEvents** | Event schema and envelope standard | AOP's Law 4 requires structured event emission. AOP events are compatible with CloudEvents but do not require it — any structured event format satisfies the law. |
-| **OAuth / OpenID Connect** | Identity and authorization | AOP assumes identity is already established (out of scope). Law 5 requires capability checks at action time; the underlying grant mechanism (OAuth scopes, OIDC claims, etc.) is the implementor's choice. |
+A **binding** maps one system to AOP's terms and records coverage per law
+with code evidence (`bindings/<system>/`, convention in
+[bindings/README.md](./bindings/README.md)). We bound three of our own systems
+first (aaarrr, tlc, ctxt); none claims conformance today, each shows its
+shortest path. The list, and how to add yours, is on the
+[implementations](https://agentoperationprotocol.org/implementations) page.
 
-## Reference Implementation
+## Relation to adjacent standards
 
-We're building a reference implementation. Not ready to name it yet — but the protocol is open and ready for feedback now.
+AOP is the behavioural layer at the graph's boundary. It sits above transport
+and below application logic.
 
-## License
-
-AOP is published under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You are free to implement, extend, and reference AOP in any project, commercial or otherwise, with attribution.
+| Standard | Role | With AOP |
+|----------|------|----------|
+| MCP | tool connection and invocation | MCP connects an agent to tools; AOP says what the system behind a tool accepts |
+| A2A | agent-to-agent messaging | A2A moves messages between agents; AOP governs each agent's actions on the shared graph |
+| CloudEvents | event envelope | a fit for Law 4's events; not required |
+| OAuth, OIDC | identity and grants | identity is established before AOP applies; Law 5 checks the grant at action time, whatever issued it |
 
 ## Contributing
 
-AOP is an open standard. Proposals to extend or amend the protocol are welcome via GitHub Issues and Discussions.
+Proposals follow [RFC-PROCESS.md](./RFC-PROCESS.md); style and mechanics in
+[CONTRIBUTING.md](./CONTRIBUTING.md); decisions and their reasons in
+[DECISIONS.md](./DECISIONS.md). Issues: `rfc`, `errata`, `implementation`
+templates. Maintainer: Jad Bitar ([@jadb](https://github.com/jadb)).

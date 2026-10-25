@@ -1,0 +1,27 @@
+name: Errata
+description: The text contradicts itself, is ambiguous, or says something it did not mean
+title: "Errata: "
+labels: ["errata"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Section
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: Text as published
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested wording (optional)

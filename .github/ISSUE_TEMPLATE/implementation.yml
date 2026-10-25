@@ -1,0 +1,36 @@
+name: List my implementation or binding
+description: Get a system listed on the implementations page
+title: "Implementation: "
+labels: ["implementation"]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: System name and link
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you listing
+      options: ["A binding (coverage per law, not a conformance claim)", "A conformance claim (all six laws, §5 and §6, with a passing trace)"]
+    validations:
+      required: true
+  - type: input
+    id: trace
+    attributes:
+      label: Link to the trace and the aop check version used
+      description: Required for a conformance claim; for a binding, link the trace if there is one and say whether it was captured or written by hand.
+  - type: textarea
+    id: coverage
+    attributes:
+      label: Coverage per law
+      description: One line per law, enforced / partial / absent, with a file or doc reference.
+    validations:
+      required: true
+  - type: input
+    id: maintainer
+    attributes:
+      label: Maintainer to credit
+    validations:
+      required: true
