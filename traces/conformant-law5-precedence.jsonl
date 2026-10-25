@@ -1,0 +1,7 @@
+{"t":"note","text":"Law 5 precedence: the same request as violation-law5-before-not-found, answered correctly. The actor lacks issue.read, so the system says capability and never discloses whether issue:404 exists."}
+{"t":"schema","entity_type":"issue","fields":{"title":{"type":"string","required":true}},"requires":{"read":"issue.read","create":"issue.create","update":"issue.edit","delete":"issue.delete"}}
+{"t":"grant","seq":1,"actor":"user:eve","capabilities":["issue.comment"]}
+{"t":"action","seq":2,"actor":"user:eve","ctx":"op-1","op":"read","entity":"issue:404","result":"rejected","rejection":{"rejection_type":"capability","check":"issue.read","required":"actor must hold capability issue.read","actor_had":["issue.comment"]}}
+{"t":"audit","action_seq":2,"actor":"user:eve","entity":"issue:404","rejection_type":"capability","check":"issue.read","at":"2026-10-25T14:00:00Z"}
+{"t":"action","seq":3,"actor":"user:eve","ctx":"op-2","op":"update","entity":"issue:404","changes":{"title":"x"},"result":"rejected","rejection":{"rejection_type":"capability","check":"issue.edit","required":"actor must hold capability issue.edit","actor_had":["issue.comment"]}}
+{"t":"audit","action_seq":3,"actor":"user:eve","entity":"issue:404","rejection_type":"capability","check":"issue.edit","at":"2026-10-25T14:00:01Z"}

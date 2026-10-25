@@ -44,8 +44,8 @@ func TestDirectoryExpandsToJSONL(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
 		t.Fatalf("json output: %v\n%s", err, out.String())
 	}
-	if len(rep.Files) != 17 {
-		t.Errorf("expanded %d files, want 17: %v", len(rep.Files), rep.Files)
+	if len(rep.Files) != 19 {
+		t.Errorf("expanded %d files, want 19: %v", len(rep.Files), rep.Files)
 	}
 	if len(rep.Findings) != 0 {
 		t.Error("--quiet must drop findings from json output")

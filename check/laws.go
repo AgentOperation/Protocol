@@ -67,6 +67,10 @@ type Expect struct {
 	Check   string
 	Types   []string // rejection types that satisfy this reason
 	Message string
+	// Precedent marks a reason that must be the recorded one when several
+	// apply: the operation-level capability check of Law 5 (AOP §5.5), so
+	// that not_found never reaches an actor who may not read the type.
+	Precedent bool
 }
 
 // Accepts reports whether the recorded rejection type matches this reason.
@@ -110,6 +114,13 @@ func (m *Model) Evaluate(a *Action) (expects []Expect, evaluated []string) {
 	if s == nil {
 		return nil, nil // caller treats an undeclared type as unreadable
 	}
+	// AOP §5.5: Law 5 is evaluated before existence. Whatever else fails,
+	// an actor without the operation's capability gets the capability
+	// rejection, never not_found or a schema detail.
+	ev.needCap(Law5, s.Requires[a.Op])
+	if n := len(ev.expects); n > 0 {
+		ev.expects[n-1].Precedent = true
+	}
 	e := m.Entity(a.Entity)
 	if a.Op == OpCreate {
 		ev.touch(Law3)
@@ -148,7 +159,6 @@ func (m *Model) Evaluate(a *Action) (expects []Expect, evaluated []string) {
 	case OpTransition:
 		ev.checkTransition(s, e)
 	}
-	ev.needCap(Law5, s.Requires[a.Op])
 	return ev.expects, ev.evaluated
 }
 

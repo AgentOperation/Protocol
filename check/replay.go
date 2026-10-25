@@ -245,7 +245,14 @@ func describeRejection(rt, check string) string {
 	return rt + "/" + check
 }
 
+// anyAccepts reports whether the recorded rejection type satisfies the laws.
+// A precedent reason (AOP §5.5) is the only one that counts when present.
 func anyAccepts(expects []Expect, rt string) bool {
+	for _, e := range expects {
+		if e.Precedent {
+			return e.Accepts(rt)
+		}
+	}
 	for _, e := range expects {
 		if e.Accepts(rt) {
 			return true

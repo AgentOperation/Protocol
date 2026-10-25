@@ -1,0 +1,4 @@
+{"t":"note","text":"Law 5 precedence: an actor without issue.read asks about a missing entity. Answering not_found reveals that issue:404 does not exist to an actor who may not read issues; the laws require the capability rejection."}
+{"t":"schema","entity_type":"issue","fields":{"title":{"type":"string","required":true}},"requires":{"read":"issue.read","create":"issue.create","update":"issue.edit","delete":"issue.delete"}}
+{"t":"grant","seq":1,"actor":"user:eve","capabilities":["issue.comment"]}
+{"t":"action","seq":2,"actor":"user:eve","ctx":"op-1","op":"read","entity":"issue:404","result":"rejected","rejection":{"rejection_type":"not_found","check":"entity.exists","required":"issue:404 must exist","actor_had":null}}

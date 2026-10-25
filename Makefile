@@ -1,6 +1,6 @@
 GO ?= go
 BIN := bin/aop
-PASSING := traces/conformant.jsonl traces/minimal.jsonl traces/over-rejection.jsonl
+PASSING := traces/conformant.jsonl traces/minimal.jsonl traces/over-rejection.jsonl traces/conformant-law5-precedence.jsonl
 
 .PHONY: build test lint check clean
 
