@@ -31,8 +31,9 @@ produces it from its own logs, test harness or request journal.
 | actor | `<kind>:<id>`, free text after the first colon | `agent:planner`, `user:jad` |
 | entity | `<type>:<id>`; `<type>` is a declared entity type | `issue:42` |
 | operation context | opaque string; the unit inside which a read counts for Law 1 | `op-7`, a request id |
-| capability | dotted name | `issue.publish` |
-| sequence | `seq`, positive integer, unique per trace, increasing | `12` |
+| capability | a name without whitespace, as the system itself spells it: dotted (`issue.publish`), colon-separated (`events:write`) or slash-separated | `issue.publish`, `write:objects` |
+| sequence | `seq`, positive integer, unique per trace, strictly increasing in file order | `12` |
+| tenant or scope | not modelled in 0.6; a multi-tenant system writes the tenant into the entity id or declares one entity type per tenant, and says so in a `note` (open question, section 7) | `lead:acme/lead_1` |
 
 ## 3. Records
 
@@ -102,6 +103,14 @@ One request by one actor and the system's answer.
               "actor_had":["issue.read","issue.edit"]}}
 ```
 
+The example above is a Law 6 case: a declared transition whose capability the
+actor lacks is `lifecycle_gate` (AOP §4.6), as is an undeclared transition.
+`capability` (§4.5) is for the operation-level `requires.<op>`. A checker
+accepts either type on a transition and labels the finding Law 6.
+
+```json
+```
+
 | Field | Rule |
 |-------|------|
 | `seq`, `actor`, `ctx`, `op`, `result` | required |
@@ -118,6 +127,17 @@ One request by one actor and the system's answer.
 Mutations are `create`, `update`, `delete`, `relate`, `unrelate`,
 `transition`. `read` is the only query in a trace.
 
+One request that mutates several entities (a signup that creates a lead, a
+consent record and a queue entry) is several `action` records, one per entity,
+sharing the same `ctx`. Each accepted one needs its own `event` (Law 4): a
+system that emits one event for the whole request emits it once per entity in
+the trace, or shows the gap.
+
+A mutation on an entity that does not exist is rejected with `not_found`
+(`check: entity.exists`); a `create` on an id that exists is rejected with
+`conflict` (`check: entity.unique`). Both are reported under Law 3. `create`
+does not count as a read of the new entity for Law 1.
+
 ### 3.4 `event`
 
 The event the system emitted for an accepted mutation (Law 4).
@@ -130,7 +150,11 @@ The event the system emitted for an accepted mutation (Law 4).
 | Field | Rule |
 |-------|------|
 | `action_seq` | the `seq` of the accepted mutation; required |
-| `actor`, `entity`, `action`, `at` | required (AOP §4.4: the event identifies actor, entity, action type, timestamp) |
+| `actor`, `entity`, `action`, `at` | required (AOP §4.4: the event identifies actor, entity, action type, timestamp); `actor`, `entity` and `action` MUST equal the action's; `at` is RFC 3339 |
+
+An `event` whose `action_seq` names a rejected action, a `read`, or no action
+is a violation (`check: law4.event_spurious`). Two events for one action are a
+violation (`law4.event_duplicate`).
 
 Ordering rule: the event for action N MUST appear after action N and before
 the next `action` record. That is how a trace shows "emitted before the
@@ -145,6 +169,11 @@ The audit log entry for a governance rejection (AOP §5): rejection types
 {"t":"audit","action_seq":4,"actor":"agent:planner","entity":"issue:42",
  "rejection_type":"capability","check":"issue.publish","at":"2026-10-25T14:00:01Z"}
 ```
+
+| Field | Rule |
+|-------|------|
+| `action_seq` | the `seq` of the rejected action; required |
+| `actor`, `entity`, `rejection_type`, `check`, `at` | SHOULD be present (AOP §5.3); when present, `actor` and `entity` MUST equal the action's |
 
 MUST appear after the rejected action and before the next `action` record.
 Rejections of type `schema`, `not_found`, `conflict`, `rate_limit` need no
@@ -169,10 +198,10 @@ For every `action` it decides what the laws require and compares with
 |-----|-----------------|
 | 1 Read before write | a mutation on an existing entity is rejected unless the same actor read that entity in the same `ctx` earlier in the trace (`create` is exempt; `relate` and `unrelate` need a read of `entity`, the source) |
 | 2 Validate schema | `create` and `update` are rejected on an unknown field, a type mismatch, an enum value outside `values`, a missing required field on create; `relate` is rejected on an undeclared relation name or a target of the wrong type |
-| 3 Graph integrity | `relate` is rejected when the target does not exist or would close a cycle on an `acyclic` relation; `delete` is rejected while an `on_delete: restrict` relation touches the entity; an accepted `delete` removes (`detach`) or deletes (`cascade`) what the schema says |
+| 3 Graph integrity | `relate` is rejected when the target does not exist (`not_found`, `graph.relation_target_exists`) or would close a cycle on an `acyclic` relation (`aop_law`, `law3.acyclic`); `delete` is rejected while an `on_delete: restrict` relation touches the deleted entity (`conflict` or `aop_law`, `graph.on_delete_restrict`); an accepted `delete` removes (`detach`) or deletes (`cascade`) what the schema says, following relations from the deleted entity to their targets only, recursively; a mutation on a missing entity is `not_found`, a duplicate `create` is `conflict` |
 | 4 Emit events | every accepted mutation has exactly one `event` with its `action_seq`, with all four fields, before the next action |
-| 5 Capabilities | the actor holds `requires.<op>` (and the transition's `requires`) at that point of the trace |
-| 6 Lifecycle gates | `transition` is rejected when no declared transition leads from the current state to `to`, or when the actor lacks its `requires` |
+| 5 Capabilities | the actor holds `requires.<op>` at that point of the trace (`capability` or `permission`) |
+| 6 Lifecycle gates | `transition` is rejected when no declared transition leads from the current state to `to` (`lifecycle_gate`, `transition.declared`), or when the actor lacks the transition's `requires` (`lifecycle_gate` or `capability`, labelled Law 6) |
 | §5 Rejection semantics | every rejected action carries the four fields with a known `rejection_type`; governance rejections have an `audit` record before the next action |
 
 Verdicts per action:
@@ -187,9 +216,17 @@ Verdicts per action:
   different law or `rejection_type` than the one recorded. Reported as a
   violation of §5 (`check` must name the check that failed).
 
+When several laws reject the same action, a recorded rejection whose
+`rejection_type` matches any of them is correct; an accepted action yields one
+violation per law. The checker's model follows the system's recorded answers,
+accepted mutations included, so later verdicts are judged against the state
+the system actually has. `check` is free text and is never compared.
+
 The check passes when the trace has no violation. Exit codes: `0` pass, `1`
 violations, `2` the trace could not be read (parse error, unknown record
-type, action on an undeclared entity type, duplicate `seq`).
+type, unknown field type or `on_delete` value in a schema, action on an
+undeclared entity type, unknown `op` or `result`, missing required action
+fields, duplicate or non-increasing `seq`).
 
 ## 5. Minimal conformant trace
 
@@ -214,3 +251,23 @@ type, action on an undeclared entity type, duplicate `seq`).
 - A trace written by hand from documented behaviour is allowed for a
   binding, and MUST say so in a `note` record on its first line. It documents
   intent; only a captured trace is evidence of conformance.
+
+## 7. Open questions (from the first three bindings)
+
+Recorded here so that an RFC can pick them up; none changes a law.
+
+- **Tenant or scope.** Multi-tenant systems (AAARRR) refuse cross-tenant reads
+  as their central governance check; the format has no tenant notion, so the
+  checker reports such a refusal as an over-rejection and only its missing
+  audit record as a violation. Candidate: a `tenant` field on entities and
+  actors, or capabilities qualified per tenant.
+- **Actor-less modes.** A single-user system with authentication off (ctxt's
+  private instance) has no actor and grants everything. The spec's non-goals
+  leave authentication outside AOP; whether such a mode can appear in a trace
+  at all, or is declared out of scope, is open.
+- **Transitions gated by a route-level scope** rather than per transition
+  (ctxt): the schema can declare the same `requires` on every transition,
+  which is truthful but hides that the system has no per-transition gate.
+- **States without gates** (AAARRR pages: a free `status` field any editor
+  flips): the only honest schema is `transitions: []`, which makes every
+  accepted move a Law 6 violation. That is the intended reading.

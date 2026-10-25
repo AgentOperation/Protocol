@@ -82,7 +82,8 @@ system refusing the actor; §10 lists the change.
 - "System" means the governed system. "Actor" means any identity that submits
   requests: a person, an AI agent, an adapter, an automation.
 - "Mutation" means create, update, delete, relate, unrelate and transition.
-  "Read" is the only query AOP speaks about.
+  "Read" is the only query AOP speaks about. A request that mutates several
+  entities is several mutations, each with its own event.
 - Each law has three parts: the statement, the rationale, and the conformance
   clause (what a checker observes). Only the statement and the conformance
   clause are normative.
@@ -178,8 +179,9 @@ traversed, planned over or audited with confidence.
 **Conformance.** Relation targets are checked for existence (`rejection_type:
 not_found`, `check: graph.relation_target_exists`) and for cycles where
 declared (`rejection_type: aop_law`, `check: law3.acyclic`). A delete that a
-`restrict` relation forbids is rejected (`rejection_type: conflict`, `check:
-graph.on_delete_restrict`). An accepted delete removes or cascades as declared,
+`restrict` relation forbids is rejected (`rejection_type: conflict` or
+`aop_law`, `check: graph.on_delete_restrict`). A mutation of a missing entity
+is `not_found`; a create of an existing id is `conflict`. An accepted delete removes or cascades as declared,
 in the same atomic step.
 
 ### 4.4 Law 4 — Emit an event for every mutation

@@ -23,12 +23,13 @@ captured traces are expected from the bindings below.
 
 | System | What it is | Version described | 1 | 2 | 3 | 4 | 5 | 6 | §5 rejections | Trace | Binding |
 |--------|------------|-------------------|---|---|---|---|---|---|---------------|-------|---------|
-| aaarrr | marketing stack: CMS, Go API, outbox and Kafka events | see manifest | · | · | · | · | · | · | · | hand-written | [bindings/aaarrr](https://github.com/AgentOperation/Protocol/tree/main/bindings/aaarrr) |
-| tlc | task, track and flow CLI with a task state machine | see manifest | · | · | · | · | · | · | · | hand-written | [bindings/tlc](https://github.com/AgentOperation/Protocol/tree/main/bindings/tlc) |
-| ctxt | knowledge capture and context tool with capability checks and an event bus | see manifest | · | · | · | · | · | · | · | hand-written | [bindings/ctxt](https://github.com/AgentOperation/Protocol/tree/main/bindings/ctxt) |
+| aaarrr | marketing stack: CMS, Go API, outbox and Kafka events | `f6838457` | A | P | P | P | P | P | P | hand-written, 10 violations | [bindings/aaarrr](https://github.com/AgentOperation/Protocol/tree/main/bindings/aaarrr) |
+| tlc | task, track and flow CLI with a task state machine | `0c3f479` | P | P | P | P | A | P | A | hand-written, 9 violations | [bindings/tlc](https://github.com/AgentOperation/Protocol/tree/main/bindings/tlc) |
+| ctxt | knowledge capture and context tool with capability checks and an event bus | `next@795af1ba` | A | P | P | P | E | P | P | hand-written, 10 violations | [bindings/ctxt](https://github.com/AgentOperation/Protocol/tree/main/bindings/ctxt) |
 
-Legend: E enforced, P partial, A absent. Cells are filled from each binding's
-`manifest.json` when the binding merges.
+Legend: E enforced, P partial, A absent. Cells come from each binding's
+`manifest.json`; the violation count is `aop check` on its trace on 2026-10-25
+(hand-written traces, so the count measures documented behaviour, not a run).
 
 These three are our own systems, bound first so that the format was tried on
 real code before anyone else was asked to. None of them claims conformance
